@@ -6,7 +6,10 @@ Snapshot of where the project stands and what's on the table next. Pair with `CL
 ## Current state
 - Fully working single-file PWA. Build reproduces `dist/index.html` (~211 KB) + `dist/sw.js`
   byte-for-byte via `python3 build.py`.
-- Service worker cache: `exercise-v1`. localStorage key: `vigor.v1`.
+- Program: pick a body area (legs & glutes / upper / core / full) × level (easy / medium / hard) on
+  Today — see CLAUDE.md. Lymph and Pilates & Yoga are optional add-ons in Settings.
+- Service worker cache: `exercise-v2`. localStorage key: `vigor.v1` (the app's former name, kept
+  on purpose so existing history still loads).
 - Deployed target: Netlify (static, HTTPS). Nothing server-side.
 
 ## Build & deploy (quick)
@@ -15,7 +18,7 @@ Snapshot of where the project stands and what's on the table next. Pair with `CL
    works). `index.html` at the folder root; `sw.js` beside it.
 3. Android: open in Chrome → **Install app** (needs HTTPS + sw.js). iOS: Share → Add to
    Home Screen also works; Android is the primary target.
-- Bump `exercise-v1` in `src/sw.js` when you want installed copies to force-refresh.
+- Bump the cache name in `src/sw.js` when you want installed copies to force-refresh.
 - Keep EXERCISE in its own directory so the service worker scope can't cache sibling apps.
 
 ## Testing checklist after any change
@@ -23,10 +26,10 @@ Snapshot of where the project stands and what's on the table next. Pair with `CL
 - Start a session and reach the end: timers count down, **ticks + 3·2·1 + end chime** fire,
   Next/Prev/skip reachable on every screen (esp. push-up/bodyweight days), the
   progression check-in appears after the strength block and dismisses cleanly.
-- Change duration (10/30/45/60) — gauge, block list, and started session all match.
-- Rearrange a weekday and set a one-day override — both resolve correctly; override clears
-  next day; streak/history unaffected.
-- Toggle each setting (voice, ticks, wake-lock, contrast, reminder, weekend, streak freeze).
+- Try every body area × level, and change duration (10/30/45/60) — gauge, block list, and
+  started session all match, and the minutes shown never exceed "up to N".
+- Toggle the lymph / Pilates & Yoga add-ons — Today's blocks update.
+- Toggle each setting (voice, ticks, wake-lock, contrast, reminder, rest-day grace).
 - Crank Samsung font size / screen zoom (or browser zoom): nothing clips or squishes;
   pinch-zoom works.
 - Reload offline (after first load, once sw.js is registered): app still opens.
@@ -47,10 +50,10 @@ Prioritized-ish. Items marked (SYNC) benefit from optional Firebase-REST cloud s
 - "Share summary for the doctor" export (PDF/print or plain text).
 
 **Smarter programming**
-- Multi-week plan with automatic **deload weeks** every 4–6 weeks (important at 58).
-- Larger exercise pool + rotation so a given weekday isn't identical forever.
-- Optional **3-day vs 5-day** week; **goal mode** (strength vs mobility/conditioning) that
-  reshapes the blocks.
+- Automatic **deload weeks** every 4–6 weeks.
+- Larger exercise pool + rotation so a given area/level isn't identical forever.
+- More body areas (e.g. back, arms, mobility); **goal mode** (strength vs mobility/conditioning)
+  that reshapes the blocks.
 
 **In-workout depth**
 - **Tempo metronome** built on the existing tick engine ("3 down, 1 up").
@@ -66,8 +69,8 @@ Prioritized-ish. Items marked (SYNC) benefit from optional Firebase-REST cloud s
 
 **Polish & onboarding**
 - First-run **setup wizard** (name, starting weights, days/week, reminder time).
-- Personalized greeting ("Good morning, Dad").
-- **Weekly goal ring** (e.g., 4 of 5) + a short Sunday recap.
+- Personalized greeting.
+- **Weekly goal ring** (e.g., 4 sessions a week) + a short Sunday recap.
 - A few **achievement badges** for milestones.
 
 ### Suggested first batch
@@ -77,8 +80,8 @@ Prioritized-ish. Items marked (SYNC) benefit from optional Firebase-REST cloud s
 Then the onboarding wizard + weekly goal ring for pure polish.
 
 ## Notes for whoever picks this up
-- The dad is on **Android/Samsung** with enlarged system text — keep everything reflow-safe
-  and never re-disable zoom in the viewport meta.
+- The app was first built for an **Android/Samsung** user with enlarged system text — keep
+  everything reflow-safe and never re-disable zoom in the viewport meta.
 - Progression today is coarse (a post-strength "too easy / just right / too hard" that nudges
   weights ±5 lb or bodyweight reps ±2). The per-exercise log above is the natural upgrade;
   keep the coarse check-in working alongside or migrate it thoughtfully.

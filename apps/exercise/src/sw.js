@@ -3,7 +3,7 @@
    The folder it lives in becomes its scope, so keep Exercise in its own
    directory (e.g. /exercise/exercise.html + /exercise/sw.js) to avoid caching
    other pages that share a parent folder. */
-const CACHE = 'exercise-v1';
+const CACHE = 'exercise-v2';
 
 self.addEventListener('install', e => {
   self.skipWaiting();

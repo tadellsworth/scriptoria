@@ -3,13 +3,18 @@
 Standing context for working on **EXERCISE** in Claude Code. Read this first.
 
 ## What it is
-EXERCISE is a single-file, offline-capable **workout PWA**, built as a personal gift for
-the owner's 58-year-old father (male, 5'9", ~190 lb). It is **not** connected to any
-professional/work project — keep it entirely separate and free of any business branding.
+EXERCISE is a single-file, offline-capable **workout PWA**. It began as "Vigor", a gift app
+for the owner's father; a copy of Vigor was handed off for separate development, and this
+copy was renamed Exercise and is being reshaped into the owner's own training app. It is
+**not** connected to any professional/work project — keep it entirely separate and free of
+any business branding.
 
-The program is a weekday (Mon–Fri) routine built from six blocks per day —
-warm-up mobility, lymph activation, day-specific strength, Pilates & Yoga, a core finisher,
-and a cooldown — with an optional lighter weekend mobility session. The aesthetic is a
+You pick a **body area** (Legs & glutes, Upper body, Core, Full body) and a **level** (Easy,
+Medium, Hard) on the Today screen and start. Any day, no weekly schedule. Equipment: dumbbells,
+pull-up bar, dip bar, push-up bars, bodyweight (no kettlebell). A workout is warm-up → the area
+work → cooldown; **lymph activation** and **Pilates & Yoga** are optional add-ons (Settings,
+off by default). Easy = bodyweight moves and regressions with fewer sets; Medium = dumbbells and
+bar basics; Hard = single-leg, heavier and bar skills with 3–4 sets. The aesthetic is a
 deliberately calm "well-made instrument": warm stone canvas, brass + deep-pine accents,
 large legible type, big tap targets. Not a neon gym-bro app.
 
@@ -24,11 +29,12 @@ large legible type, big tap targets. Not a neon gym-bro app.
   never the SDK (the SDK trips iOS content blockers) — this is the owner's standing rule
   across their other apps.
 - **Stable identifiers are non-negotiable.** Never change the localStorage key `vigor.v1`
-  or reshape saved fields incompatibly — doing so wipes the dad's real history. `load()`
+  (it keeps the app's old name on purpose) or reshape saved fields incompatibly — doing so
+  wipes real history. `load()`
   merges new defaults over old saves; keep that pattern when adding fields.
 - **Offline + installable.** `sw.js` (service worker) provides offline + the Android
   install prompt. It must sit next to `index.html` in its **own folder** (its scope is the
-  folder it lives in). Bump the cache name (`exercise-v1`) when you want to force-refresh.
+  folder it lives in). Bump the cache name (`exercise-v2` in `src/sw.js`) when you want to force-refresh.
 
 ## Repo layout & build
 ```
@@ -64,25 +70,25 @@ One file, three regions:
 1. **`<style>`** — CSS custom properties in `:root` (palette, `--ease-ios`, `--spring`,
    safe-area vars, `--scale` for the text-size control). iOS-flavored: system font,
    spring transitions, translucent nav, segmented controls, bottom-sheet modals.
-2. **HTML** — `#splash` (launch screen), `#app` with four `.screen`s (Today / Week /
-   Moves / You), the full-screen `#player`, bottom `.nav`, and modals (`#demo-modal`,
-   `#picker-modal`).
+2. **HTML** — `#splash` (launch screen), `#app` with three `.screen`s (Today / Moves /
+   You), the full-screen `#player`, bottom `.nav`, and the demo modal (`#demo-modal`).
 3. **`<script>`** — one IIFE-free top-level module. Rough map:
-   - **Data/util:** `KEY`, `DEFAULT`, `load`/`save`, date helpers (`todayKey`, `dowKey`,
-     `isWeekday`, `activeDayKey`, `DAY_KEYS`, `DAY_FULL`).
-   - **Program builders:** `hold`/`reps`/`flow` exercise factories; block builders
-     (`warmupBlock`, `lymphBlock`, `pilatesBlock`, `cooldownBlock`, per-day strength, core
-     map); `buildDay` → `WEEK`; weekend blocks → `WEEKEND`.
-   - **Durations:** `DURATIONS` (10/30/45/60), `TRIM` presets, `scaleDay`, `blockLabel`,
-     `curDuration`.
-   - **Schedule/override:** `S.schedule` (weekday→workout id), `scheduledId`,
-     `overrideActive`, `todayWorkoutId`, `WORKOUTS`, inline SVG icons `ICO_SWAP`/`ICO_RESET`.
-   - **Rendering:** `renderToday`, `renderDurationPicker`/`setDuration`,
-     `renderOverrideRow`/`clearOverride`, `renderGauge`/`arcPath`, `renderBlocks`,
-     `renderStreak`, `renderWeek` + chooser (`openPicker`/`pickWorkout`/`closePicker`,
-     `resetSchedule`), `renderMoves`, `renderYou` (records, weight card + `weightChart`/
-     `logWeight`, calendar), `renderSettings`/`toggleSet`.
-   - **Player:** `startToday`/`startDay`/`startDayObj`, `buildSteps`, `renderStep`
+   - **Data/util:** `KEY`, `DEFAULT`, `load`/`save`, date helpers (`todayKey`, `dayStr`,
+     `dowKey`, `DAY_FULL`).
+   - **Program:** `hold`/`reps`/`flow` exercise factories; shared blocks (`warmupBlock`,
+     `lymphBlock`, `pilatesBlock`, `cooldownBlock`); `AREAS` × `LEVELS`; `EX` (each exercise
+     defined once) → `PROGRAM[area][level]` (ordered lists — length trimming cuts from the
+     end); `MAIN_TYPE`; `buildWorkout(area, level)`. To add or change a workout, edit `EX` and
+     `PROGRAM`; give new exercises a `PATTERN` demo entry and, if useful, an `ALT` easier/harder.
+   - **Session length:** `DURATIONS` (10/30/45/60) are *"up to N minutes"*. Minutes are
+     estimated from the exercises (`stepSecs`/`blockSecs`); `fitSession` walks `LADDER`
+     (fewer sets → fewer moves → optional blocks drop) until the estimate fits. Blocks carry a
+     `role` (0 warm-up, 1 lymph, 2 area work, 3 Pilates & Yoga, 5 cooldown). `blockLabel`.
+   - **Rendering:** `renderToday` (+ `renderAreaPicker`/`setArea`, `renderLevelPicker`/
+     `setLevel`, `renderDurationPicker`/`setDuration`), `renderGauge`/`arcPath`,
+     `renderBlocks`, `renderStreak`, `renderMoves` (browse by area; `LIB`), `renderYou`
+     (records, weight card + `weightChart`/`logWeight`, calendar), `renderSettings`/`toggleSet`.
+   - **Player:** `startToday`/`startDayObj`, `buildSteps`, `renderStep`
      (+ the `_origRenderStep` wrapper — see gotchas), `renderTools`, `effReps`, `announce`,
      `rxLine`, `setMain`, `setRing`, `startTimer`/`tick`/`pauseResume`/`stopTimer`,
      `timerDone`/`afterWork`/`advance`/`nextStep`/`prevStep`, `finishSession`,
@@ -96,16 +102,18 @@ One file, three regions:
 ```
 history:{ 'YYYY-MM-DD': true }          # completed sessions (date-keyed)
 weights:{ 'YYYY-MM-DD': lbs }           # body-weight log
-prog:{ dumbbell, kettlebell, bodyweight } # progression (bodyweight = rep offset; weights nudge settings)
+prog:{ dumbbell, bodyweight }            # progression (bodyweight = rep offset; weights nudge settings)
 swaps:{ 'Exercise name': 'easier'|'harder' }
-schedule:{ mon..fri: workoutId }        # which workout runs each weekday
-override:{ date, id } | null            # one-day "do a different workout today"
-settings:{ sound, vibrate, autoAdvance, scale, dumbbell, kettlebell, voice, wakelock,
-           contrast, streakFreeze, weekend, reminderOn, reminderTime, duration, ticks }
+area:'legs'|'upper'|'core'|'full'        # what Today is set to
+level:'easy'|'medium'|'hard'
+settings:{ sound, vibrate, autoAdvance, scale, dumbbell, voice, wakelock, contrast,
+           streakFreeze, addLymph, addPilates, reminderOn, reminderTime, duration, ticks }
 ```
-History/weights are date-keyed, so schedule/override/duration changes never disturb
-progress. Streak counts consecutive scheduled weekdays with `streakFreeze` allowing one
-forgiven miss.
+Old saves may still carry `schedule`, `override`, `settings.weekend`, `settings.kettlebell` and
+`prog.kettlebell` from the weekly-program days; they are ignored and harmless.
+History/weights are date-keyed, so area/level/duration changes never disturb progress. A streak
+counts training days in a row; with `streakFreeze` ("rest-day grace") one rest day between
+sessions is forgiven, two in a row break it.
 
 ## Conventions & gotchas
 - **Always `node --check` the JS after editing** (build.py does this; if it fails it
@@ -120,9 +128,9 @@ forgiven miss.
   bug hid Next on the push-up screen because content overflowed a fixed-height layout.
 - **Accessibility/zoom:** the viewport intentionally allows pinch-zoom (no
   `user-scalable=no`). Buttons use `min-height`+padding, not fixed heights; tight rows
-  wrap. Keep new UI reflow-safe — the dad uses Samsung font-size + screen-zoom.
+  wrap. Keep new UI reflow-safe — the owner relies on larger system text / screen zoom.
 - **Avoid fragile glyphs in text.** Some symbol glyphs (e.g. ⇄, ↺) render as tofu boxes
-  on some Android fonts. Use the inline SVG icons (`ICO_SWAP`, `ICO_RESET`) or single-
+  on some Android fonts. Use inline SVG icons (`TYPE_ICON`, `AREA_ICON`) or single-
   codepoint emoji instead — never multi-codepoint ZWJ emoji in UI copy.
 - **Audio needs a user gesture.** `getCtx()` lazily creates/resumes the AudioContext;
   it works because playback starts from the Start-button tap. `beep()` = end chime,
@@ -134,10 +142,10 @@ forgiven miss.
   usage inside artifacts-style code beyond the single `S` store.
 
 ## Current feature set (already built)
-Four screens + full-screen guided player + animated launch screen. Session lengths
-10/30/45/60 min (trims blocks sensibly). Rearrange which workout runs on each weekday +
-one-day "do a different workout today" override. Optional weekend mobility. Per-exercise
-easier/harder swaps. Looping movement-pattern demos. Spoken coaching (announce move,
+Three screens (Today / Moves / You) + full-screen guided player + animated launch screen.
+Pick a body area and a level; "I have up to" 10/30/45/60 min trims the session to fit.
+Warm-up and cooldown lead with moves for the chosen area. Optional lymph and Pilates & Yoga
+add-ons. Per-exercise easier/harder swaps (e.g. pull-up ⇄ negative pull-up). Looping movement-pattern demos. Spoken coaching (announce move,
 "halfway"/"switch sides"). Screen wake-lock, daily reminder, high-contrast mode, streak
 forgiveness. Body-weight log with trend line, records, monthly summary. Coarse
 progression check-in after the strength block. Per-second countdown ticks with a 3·2·1.
