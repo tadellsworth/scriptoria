@@ -1,6 +1,7 @@
 # EXERCISE
 
-A single-file, offline-capable **workout PWA** — a daily strength & mobility routine.
+A single-file, offline-capable **workout PWA**. Pick a body area (legs & glutes, upper body,
+core, full body) and a level (easy, medium, hard), then train.
 Vanilla HTML/CSS/JS, no frameworks, localStorage only. Built to be installed on a phone
 (Android-first) from a static HTTPS host.
 
